@@ -24,7 +24,6 @@ export default function DeveloperDashboard() {
     sessions,
     activeSessionId,
     setActiveSessionId,
-    summary,
     openWorkspace,
     closeWorkspace,
     refreshSessions,

@@ -11,7 +11,6 @@ import {
   Plus,
   Trash2,
   CheckCircle2,
-  AlertCircle,
   Cpu,
   Database,
 } from 'lucide-react';

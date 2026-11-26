@@ -12,13 +12,12 @@ import {
   CheckCircle2,
   Search,
   RefreshCw,
-  X,
 } from 'lucide-react';
 import { useDeveloper } from '@/context/developer-context';
 import { ProjectSummary, ProjectClass, ProjectImpact } from '@/lib/developer-api';
 
 export default function WorkspacePage() {
-  const { sessions, activeSessionId, summary, setActiveSessionId, loadSummary } = useDeveloper();
+  const { sessions, activeSessionId, summary, loadSummary } = useDeveloper();
   const [classSearch, setClassSearch] = useState('');
   const [selectedClass, setSelectedClass] = useState<ProjectClass | null>(null);
   const [impact, setImpact] = useState<ProjectImpact | null>(null);
@@ -277,7 +276,7 @@ function ClassList({ summary, search, onSelect, isLoading }: {
     { label: 'Services', count: summary?.statistics.services ?? 0, role: 'SERVICE' },
     { label: 'Repositories', count: summary?.statistics.repositories ?? 0, role: 'REPOSITORY' },
     { label: 'Entities', count: summary?.statistics.entities ?? 0, role: 'ENTITY' },
-  ];
+  ].filter((r) => !search.trim() || r.label.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <div className="space-y-2">

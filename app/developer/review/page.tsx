@@ -9,8 +9,6 @@ import {
   XCircle,
   AlertTriangle,
   RotateCcw,
-  ChevronDown,
-  ChevronUp,
   FileCode,
   Shield,
   FlaskConical,

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   ArrowLeft,
@@ -20,13 +21,13 @@ import { useDeveloper } from '@/context/developer-context';
 import { WorkflowBuildResult } from '@/lib/developer-api';
 
 export default function WorkflowPage() {
+  const router = useRouter();
   const {
     sessions,
     activeSessionId,
     build,
     apply,
     buildResult,
-    applyResult,
     isWorkflowLoading,
     error,
     clearError,
@@ -49,8 +50,7 @@ export default function WorkflowPage() {
     try {
       const result = await apply(instruction);
       if (result) {
-        // Navigate to review
-        window.location.href = '/developer/review';
+        router.push('/developer/review');
       }
     } finally {
       setApplying(false);

@@ -9,7 +9,6 @@ import {
   Sparkles,
   BookOpen,
   Database,
-  Trash2,
   Brain,
   X,
 } from 'lucide-react';
@@ -28,7 +27,6 @@ export default function ChatPage() {
   const {
     sessions,
     activeSessionId,
-    setActiveSessionId,
     chatHistory,
     ask,
     remember,
