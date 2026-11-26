@@ -72,7 +72,16 @@ export default function PlaygroundPage() {
 
         case 'chat':
           request = { message };
-          data = await playgroundApi.chat(message);
+          data = await playgroundApi.chatStream(message, (partial) => {
+            setResponse({
+              answer: partial,
+              confidence: 0.8,
+              reasoningAvailable: true,
+              metadata: 'streaming',
+              structuredPayload: null,
+              timestamp: new Date().toISOString(),
+            });
+          });
           break;
 
         case 'knowledge-search':
