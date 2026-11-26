@@ -9,12 +9,12 @@ export interface SDKResponse {
   confidence: number;
   reasoningAvailable: boolean;
   metadata: string;
-  structuredPayload: any;
+  structuredPayload: Record<string, unknown> | null;
   timestamp: string;
 }
 
 class PlaygroundApi {
-  private async post<T>(url: string, body: any): Promise<T> {
+  private async post<T>(url: string, body: unknown): Promise<T> {
     const response = await fetch(`${BASE_URL}${url}`, {
       method: "POST",
       headers: {
@@ -50,7 +50,7 @@ class PlaygroundApi {
   createIdentity(data: {
     identityId: string;
     identityType: string;
-    profile: any;
+    profile: Record<string, unknown>;
   }) {
     return this.post<SDKResponse>("/identity/create", data);
   }

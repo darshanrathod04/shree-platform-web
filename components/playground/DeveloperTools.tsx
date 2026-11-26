@@ -2,8 +2,8 @@
 
 interface Props{
   endpoint:string;
-  request:any;
-  response:any;
+  request:Record<string, unknown> | null;
+  response:unknown;
 }
 
 export default function DeveloperTools({

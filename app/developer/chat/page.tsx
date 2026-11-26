@@ -214,7 +214,7 @@ export default function ChatPage() {
   );
 }
 
-function Message({ message }: { message: any }) {
+function Message({ message }: { message: { question: string; answer: string; confidence: number; memoryUsed?: boolean } }) {
   return (
     <>
       {/* User */}
@@ -273,7 +273,7 @@ function EmptyState({ onAsk }: { onAsk: (q: string) => void }) {
   );
 }
 
-function Dialog({ children, title, onClose }: any) {
+function Dialog({ children, title, onClose }: { children: React.ReactNode; title: string; onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"

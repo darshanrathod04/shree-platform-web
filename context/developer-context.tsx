@@ -62,8 +62,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
     try {
       const list = await developerApi.workspace.sessions();
       setSessions(list);
-    } catch (e: any) {
-      setError(e.message ?? 'Failed to load sessions');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to load sessions');
     }
   }, []);
 
@@ -73,8 +73,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
       await refreshSessions();
       setActiveSessionId(session.id);
       return session;
-    } catch (e: any) {
-      setError(e.message ?? 'Failed to open workspace');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to open workspace');
       throw e;
     }
   }, [refreshSessions]);
@@ -88,8 +88,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
         setChatHistory([]);
       }
       await refreshSessions();
-    } catch (e: any) {
-      setError(e.message ?? 'Failed to close workspace');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to close workspace');
     }
   }, [activeSessionId, refreshSessions]);
 
@@ -97,8 +97,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
     try {
       const s = await developerApi.workspace.summary(id);
       setSummary(s);
-    } catch (e: any) {
-      setError(e.message ?? 'Failed to load summary');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to load summary');
     }
   }, []);
 
@@ -113,8 +113,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
       const response = await developerApi.chat.ask(activeSessionId, question);
       setChatHistory((prev) => [response, ...prev].slice(0, 100));
       return response;
-    } catch (e: any) {
-      setError(e.message ?? 'Chat failed');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Chat failed');
       return null;
     } finally {
       setIsChatLoading(false);
@@ -128,8 +128,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       await developerApi.chat.remember(activeSessionId, title, content);
-    } catch (e: any) {
-      setError(e.message ?? 'Failed to store memory');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to store memory');
     }
   }, [activeSessionId]);
 
@@ -153,8 +153,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
       );
       setBuildResult(result);
       return result;
-    } catch (e: any) {
-      setError(e.message ?? 'Build failed');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Build failed');
       return null;
     } finally {
       setIsWorkflowLoading(false);
@@ -181,8 +181,8 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
       );
       setApplyResult(result);
       return result;
-    } catch (e: any) {
-      setError(e.message ?? 'Apply failed');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Apply failed');
       return null;
     } finally {
       setIsWorkflowLoading(false);
@@ -193,12 +193,23 @@ export function DeveloperProvider({ children }: { children: React.ReactNode }) {
 
   // Auto-load summary when session changes
   useEffect(() => {
-    if (activeSessionId) {
-      loadSummary(activeSessionId);
-    } else {
-      setSummary(null);
+    let cancelled = false;
+    if (!activeSessionId) {
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [activeSessionId, loadSummary]);
+    developerApi.workspace.summary(activeSessionId)
+      .then((s) => {
+        if (!cancelled) setSummary(s);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load summary');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSessionId]);
 
   return (
     <Ctx.Provider

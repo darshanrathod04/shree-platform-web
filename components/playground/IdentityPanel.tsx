@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { playgroundApi } from '@/lib/playground-api';
+import { playgroundApi, SDKResponse } from '@/lib/playground-api';
 
 export default function IdentityPanel() {
   const [identityId, setIdentityId] = useState('');
   const [identityType, setIdentityType] = useState('USER');
   const [profile, setProfile] = useState('{\n  "name":"Darshan"\n}');
-  const [response, setResponse] = useState<any>();
+  const [response, setResponse] = useState<SDKResponse | null>(null);
 
   async function createIdentity() {
     const data = await playgroundApi.createIdentity({

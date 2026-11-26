@@ -5,8 +5,8 @@ import { createContext, useContext, useState } from 'react';
 export interface HistoryEntry {
   id: string;
   module: string;
-  request: any;
-  response: any;
+  request: Record<string, unknown>;
+  response: unknown;
   duration: number;
   createdAt: string;
 }

@@ -1,7 +1,27 @@
 'use client';
 
+interface StructuredPayloadShape {
+  intelligenceContext?: {
+    request?: { requestId?: string; userInput?: string };
+    metadata?: { source?: string };
+  };
+  response?: {
+    style?: string;
+    confidence?: number;
+    generatedAt?: string;
+  };
+}
+
+interface ViewerResponse {
+  confidence?: number;
+  reasoningAvailable?: boolean;
+  answer?: string;
+  structuredPayload?: StructuredPayloadShape | Record<string, unknown> | null;
+  error?: string;
+}
+
 interface Props {
-  response: any;
+  response: ViewerResponse | null;
   loading?: boolean;
   duration?: number;
 }
@@ -32,7 +52,7 @@ export default function ResponseViewer({
     );
   }
 
-  const payload = response.structuredPayload ?? {};
+  const payload = (response.structuredPayload ?? {}) as StructuredPayloadShape;
 
   const copyJson = () => {
     navigator.clipboard.writeText(
@@ -189,7 +209,7 @@ function Metric({
   value: string;
   color: string;
 }) {
-  const colors: any = {
+  const colors: Record<string, string> = {
     green: 'text-green-400',
     blue: 'text-cyan-400',
     violet: 'text-violet-400'
@@ -205,7 +225,7 @@ function Metric({
   );
 }
 
-function Field({ k, v }: any) {
+function Field({ k, v }: { k: string; v?: unknown }) {
   return (
     <div className="flex justify-between border-b border-white/5 py-1 text-sm">
       <span className="text-gray-400">{k}</span>
@@ -217,7 +237,10 @@ function Field({ k, v }: any) {
 function Card({
   title,
   children
-}: any) {
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="rounded-lg bg-black/30 p-4">
       <h5 className="mb-2 font-medium">{title}</h5>

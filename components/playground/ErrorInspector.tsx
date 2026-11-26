@@ -1,9 +1,16 @@
 'use client';
 
+interface ErrorResponse {
+  error?: string;
+  stage?: string;
+  requestId?: string;
+  code?: string;
+}
+
 export default function ErrorInspector({
   response
 }:{
-  response:any
+  response:ErrorResponse | null
 }){
 
   if(!response?.error){
@@ -35,7 +42,7 @@ export default function ErrorInspector({
   );
 }
 
-function Row({label,value}:any){
+function Row({label,value}:{label:string; value?:string}){
   return(
     <div className="flex justify-between border-b border-red-500/10 pb-1">
       <span className="text-gray-400">{label}</span>

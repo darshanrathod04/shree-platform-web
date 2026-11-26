@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { playgroundApi } from '@/lib/playground-api';
+import { playgroundApi, SDKResponse } from '@/lib/playground-api';
 
 export default function ReflectionPanel(){
 
   const [executionId,setExecutionId]=useState('');
   const [tenantId,setTenantId]=useState('default');
-  const [response,setResponse]=useState<any>();
+  const [response,setResponse]=useState<SDKResponse | null>(null);
 
   return(
 

@@ -262,7 +262,7 @@ export default function SettingsPage() {
               <Database size={36} style={{ color: 'var(--muted)' }} className="mx-auto mb-3" />
               <h3 className="font-medium">Memory is managed in Chat</h3>
               <p className="mt-2 text-sm" style={{ color: 'var(--muted)' }}>
-                Use the "Remember" button in the AI Chat to store project-specific memories.
+                Use the &ldquo;Remember&rdquo; button in the AI Chat to store project-specific memories.
                 They are scoped to the active workspace session.
               </p>
               <Link

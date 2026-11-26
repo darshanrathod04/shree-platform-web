@@ -9,7 +9,7 @@ import EventStream from '@/components/playground/EventStream';
 import DeveloperTools from '@/components/playground/DeveloperTools';
 import ErrorInspector from '@/components/playground/ErrorInspector';
 
-import { playgroundApi } from '@/lib/playground-api';
+import { playgroundApi, SDKResponse } from '@/lib/playground-api';
 import { usePlayground } from '@/context/playground-context';
 
 type Module =
@@ -33,8 +33,8 @@ export default function PlaygroundPage() {
   const [loading, setLoading] = useState(false);
   const [duration, setDuration] = useState(0);
 
-  const [response, setResponse] = useState<any>(null);
-  const [currentRequest, setCurrentRequest] = useState<any>(null);
+  const [response, setResponse] = useState<(SDKResponse & { error?: string }) | { error: string } | null>(null);
+  const [currentRequest, setCurrentRequest] = useState<Record<string, unknown> | null>(null);
 
   // Chat
   const [message, setMessage] = useState('');
@@ -63,8 +63,8 @@ export default function PlaygroundPage() {
 
     const started = performance.now();
 
-    let data: any = null;
-    let request: any = {};
+    let data: SDKResponse | null = null;
+    let request: Record<string, unknown> = {};
 
     try {
 
@@ -105,10 +105,12 @@ export default function PlaygroundPage() {
           data = await playgroundApi.memoryRecall(query);
           break;
 
-        case 'planning':
-          request = { objectiveId, objective, scope };
-          data = await playgroundApi.createPlan(request);
+        case 'planning': {
+          const planPayload = { objectiveId, objective, scope };
+          request = planPayload;
+          data = await playgroundApi.createPlan(planPayload);
           break;
+        }
 
         case 'execution':
           request = { capability, input };
@@ -134,12 +136,12 @@ export default function PlaygroundPage() {
         duration: ms
       });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
 
       setCurrentRequest(request);
 
       setResponse({
-        error: err.message
+        error: err instanceof Error ? err.message : 'Request failed'
       });
 
     } finally {
@@ -155,7 +157,7 @@ export default function PlaygroundPage() {
       <SessionSidebar
         onSelect={(entry) => {
           setCurrentRequest(entry.request);
-          setResponse(entry.response);
+          setResponse((entry.response as (SDKResponse & { error?: string }) | { error: string } | null) ?? null);
           setDuration(entry.duration);
         }}
       />

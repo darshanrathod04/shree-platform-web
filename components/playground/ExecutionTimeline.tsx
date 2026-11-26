@@ -5,7 +5,7 @@ interface RuntimeEvent {
   requestId: string;
   stage: string;
   timestamp: string;
-  metadata?: any;
+  metadata?: unknown;
 }
 
 interface Props {

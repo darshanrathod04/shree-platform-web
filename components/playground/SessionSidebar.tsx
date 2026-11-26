@@ -1,22 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { usePlayground } from '@/context/playground-context';
+import { useSyncExternalStore } from 'react';
+import { HistoryEntry, usePlayground } from '@/context/playground-context';
 import HistoryItem from './HistoryItem';
 
 interface Props {
-  onSelect: (entry: any) => void;
+  onSelect: (entry: HistoryEntry) => void;
 }
+
+const emptySubscribe = () => () => {};
 
 export default function SessionSidebar({ onSelect }: Props) {
   const { sessionId, history, newSession } = usePlayground();
-
-  // Prevent SSR/CSR hydration mismatch
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   return (
     <aside className="w-80 border-r border-white/10 bg-[#080B12] p-4 flex flex-col">
@@ -58,7 +54,7 @@ export default function SessionSidebar({ onSelect }: Props) {
             No requests yet
           </div>
         ) : (
-          history.map((item: any) => (
+          history.map((item: HistoryEntry) => (
             <HistoryItem
               key={item.id}
               item={item}
