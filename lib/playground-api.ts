@@ -1,4 +1,4 @@
-const BACKEND = "http://localhost:7070";
+const BACKEND = process.env.NEXT_PUBLIC_PLAYGROUND_API_URL ?? "http://localhost:8080";
 const BASE_URL = `${BACKEND}/api/playground`;
 
 export const PLAYGROUND_BACKEND = BACKEND;

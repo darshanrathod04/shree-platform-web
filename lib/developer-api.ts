@@ -5,7 +5,7 @@
  * All endpoints are REST JSON.
  */
 
-const BACKEND = process.env.NEXT_PUBLIC_DEVELOPER_API_URL ?? 'http://localhost:9090';
+const BACKEND = process.env.NEXT_PUBLIC_DEVELOPER_API_URL ?? 'http://localhost:8080';
 const BASE = `${BACKEND}/api/developer`;
 
 async function post<T>(path: string, body: unknown): Promise<T> {
