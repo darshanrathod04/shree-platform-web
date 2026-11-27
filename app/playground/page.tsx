@@ -22,7 +22,9 @@ type Module =
   | 'memory-recall'
   | 'planning'
   | 'execution'
-  | 'reflection';
+  | 'reflection'
+  | 'agent'
+  | 'telemetry';
 
 export default function PlaygroundPage() {
 
@@ -56,6 +58,11 @@ export default function PlaygroundPage() {
   // Reflection
   const [executionId, setExecutionId] = useState('');
   const [tenantId] = useState('default');
+
+  // Agent
+  const [agentGoal, setAgentGoal] = useState('');
+  const [agentModel, setAgentModel] = useState('default');
+  const [agentMaxSteps, setAgentMaxSteps] = useState(5);
 
   async function execute() {
 
@@ -130,6 +137,16 @@ export default function PlaygroundPage() {
           request = { executionId, tenantId };
           data = await playgroundApi.reflect(executionId);
           break;
+
+        case 'agent':
+          request = { goal: agentGoal, model: agentModel, maxSteps: agentMaxSteps };
+          data = await playgroundApi.runAgent(agentGoal, agentModel, agentMaxSteps);
+          break;
+
+        case 'telemetry':
+          request = {};
+          data = await playgroundApi.telemetry();
+          break;
       }
 
       const ms = Math.round(performance.now() - started);
@@ -203,7 +220,7 @@ export default function PlaygroundPage() {
 
         {/* Module Selector */}
 
-        <div className="mb-6 grid grid-cols-5 gap-2">
+        <div className="mb-6 grid grid-cols-6 gap-2">
 
           {[
             ['Chat', 'chat'],
@@ -215,7 +232,9 @@ export default function PlaygroundPage() {
             ['Store', 'memory-store'],
             ['Planning', 'planning'],
             ['Execution', 'execution'],
-            ['Reflection', 'reflection']
+            ['Reflection', 'reflection'],
+            ['Agent', 'agent'],
+            ['Telemetry', 'telemetry']
           ].map(([label, key]) => (
 
             <button
@@ -361,6 +380,44 @@ export default function PlaygroundPage() {
                   placeholder="Execution ID"
                   className="w-full rounded-lg bg-black/30 p-3"
                 />
+              )}
+
+              {/* Agent */}
+
+              {module === 'agent' && (
+                <div className="space-y-4">
+                  <textarea
+                    value={agentGoal}
+                    onChange={(e) => setAgentGoal(e.target.value)}
+                    placeholder="Agent goal (e.g. Echo ping or inspect workspace)..."
+                    className="h-32 w-full rounded-lg bg-black/30 p-3"
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      value={agentModel}
+                      onChange={(e) => setAgentModel(e.target.value)}
+                      placeholder="Model (default)"
+                      className="w-full rounded-lg bg-black/30 p-3"
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={agentMaxSteps}
+                      onChange={(e) => setAgentMaxSteps(Number(e.target.value) || 5)}
+                      placeholder="Max steps"
+                      className="w-full rounded-lg bg-black/30 p-3"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Telemetry */}
+
+              {module === 'telemetry' && (
+                <p className="text-sm text-white/70">
+                  Click Execute SDK to fetch live LlmRouter circuit-breaker, latency, token telemetry, and registered Agent tools.
+                </p>
               )}
 
               <button

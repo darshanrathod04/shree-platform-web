@@ -224,6 +224,34 @@ class PlaygroundApi {
       window,
     });
   }
+
+  // =========================
+  // Agent & Telemetry
+  // =========================
+
+  runAgent(goal: string, model = "default", maxSteps = 5) {
+    return this.post<SDKResponse>("/agent", {
+      goal,
+      model,
+      maxSteps,
+    });
+  }
+
+  async telemetry(): Promise<SDKResponse> {
+    const response = await fetch(`${BASE_URL}/telemetry`);
+    if (!response.ok) {
+      throw new Error(await response.text() || "Telemetry request failed");
+    }
+    const payload = (await response.json()) as Record<string, unknown>;
+    return {
+      answer: JSON.stringify(payload, null, 2),
+      confidence: 1,
+      reasoningAvailable: false,
+      metadata: "router-telemetry",
+      structuredPayload: payload,
+      timestamp: new Date().toISOString(),
+    };
+  }
 }
 
 export const playgroundApi = new PlaygroundApi();
