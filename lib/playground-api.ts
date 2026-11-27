@@ -252,6 +252,22 @@ class PlaygroundApi {
       timestamp: new Date().toISOString(),
     };
   }
+
+  async traces(): Promise<SDKResponse> {
+    const response = await fetch(`${BASE_URL}/traces`);
+    if (!response.ok) {
+      throw new Error(await response.text() || "Traces request failed");
+    }
+    const payload = (await response.json()) as Record<string, unknown>;
+    return {
+      answer: JSON.stringify(payload, null, 2),
+      confidence: 1,
+      reasoningAvailable: false,
+      metadata: "genai-traces",
+      structuredPayload: payload,
+      timestamp: new Date().toISOString(),
+    };
+  }
 }
 
 export const playgroundApi = new PlaygroundApi();

@@ -24,7 +24,8 @@ type Module =
   | 'execution'
   | 'reflection'
   | 'agent'
-  | 'telemetry';
+  | 'telemetry'
+  | 'traces';
 
 export default function PlaygroundPage() {
 
@@ -147,6 +148,11 @@ export default function PlaygroundPage() {
           request = {};
           data = await playgroundApi.telemetry();
           break;
+
+        case 'traces':
+          request = {};
+          data = await playgroundApi.traces();
+          break;
       }
 
       const ms = Math.round(performance.now() - started);
@@ -234,7 +240,8 @@ export default function PlaygroundPage() {
             ['Execution', 'execution'],
             ['Reflection', 'reflection'],
             ['Agent', 'agent'],
-            ['Telemetry', 'telemetry']
+            ['Telemetry', 'telemetry'],
+            ['Traces', 'traces']
           ].map(([label, key]) => (
 
             <button
@@ -417,6 +424,14 @@ export default function PlaygroundPage() {
               {module === 'telemetry' && (
                 <p className="text-sm text-white/70">
                   Click Execute SDK to fetch live LlmRouter circuit-breaker, latency, token telemetry, and registered Agent tools.
+                </p>
+              )}
+
+              {/* Traces */}
+
+              {module === 'traces' && (
+                <p className="text-sm text-white/70">
+                  Click Execute SDK to inspect recent GenAI trace trees (traceId, spans, category, durationMs).
                 </p>
               )}
 
