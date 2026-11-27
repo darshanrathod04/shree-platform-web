@@ -263,6 +263,11 @@ export const developerApi = {
       get<RollbackInfo & { executionId: string; hasRollback: boolean }>(
         `/review/${executionId}/rollback`
       ),
+    executeRollback: (executionId: string) =>
+      post<{ executionId: string; status: string; restoredCount: number; restoredFiles: string[] }>(
+        `/review/${executionId}/rollback/execute`,
+        {}
+      ),
     executions: () =>
       get<Array<{
         executionId: string;

@@ -14,7 +14,7 @@ import {
   FlaskConical,
 } from 'lucide-react';
 import { useDeveloper } from '@/context/developer-context';
-import { WorkflowApplyResult, Diff } from '@/lib/developer-api';
+import { developerApi, WorkflowApplyResult, Diff } from '@/lib/developer-api';
 
 export default function ReviewPage() {
   const { applyResult, setSelectedDiff, selectedDiff } = useDeveloper();
@@ -258,6 +258,22 @@ function DiffDetail({ diff, onClose, statusColor }: {
 
 function RollbackView({ result }: { result: WorkflowApplyResult }) {
   const rollback = result.rollback;
+  const [rollingBack, setRollingBack] = useState(false);
+  const [rollbackStatus, setRollbackStatus] = useState<string | null>(null);
+  const [rollbackError, setRollbackError] = useState<string | null>(null);
+
+  const handleExecuteRollback = async () => {
+    setRollingBack(true);
+    setRollbackError(null);
+    try {
+      const res = await developerApi.review.executeRollback(result.executionId);
+      setRollbackStatus(`Restored ${res.restoredCount} file(s) successfully.`);
+    } catch (err) {
+      setRollbackError(err instanceof Error ? err.message : 'Rollback failed');
+    } finally {
+      setRollingBack(false);
+    }
+  };
 
   if (!rollback || rollback.isEmpty) {
     return (
@@ -270,6 +286,20 @@ function RollbackView({ result }: { result: WorkflowApplyResult }) {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-xl px-4 py-3" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+        <div className="text-xs" style={{ color: 'var(--muted)' }}>
+          {rollbackStatus ? <span style={{ color: '#42d98a' }}>{rollbackStatus}</span> : rollbackError ? <span className="text-red-400">{rollbackError}</span> : `Plan ${rollback.planId}`}
+        </div>
+        <button
+          onClick={handleExecuteRollback}
+          disabled={rollingBack}
+          className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium disabled:opacity-50"
+          style={{ background: 'rgba(255,189,88,0.16)', color: '#ffbd58', border: '1px solid rgba(255,189,88,0.35)' }}
+        >
+          <RotateCcw size={13} />
+          {rollingBack ? 'Rolling back...' : 'Execute Rollback'}
+        </button>
+      </div>
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
         <div className="rounded-xl p-4 text-center" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
